@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Month Calendar</string>
+    <string name="widget_label">Month and today</string>
+    <string name="all_day">All day</string>
+    <string name="no_events">No events</string>
+    <string name="more_events">+%d more</string>
+    <string name="grant_access">Tap to allow calendar access</string>
+    <string name="from_time">From %s</string>
+    <string name="until_time">Until %s</string>
+    <string name="untitled">(No title)</string>
+    <string name="prev_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="no_calendar_app">No calendar app found. Install Google Calendar.</string>
+
+    <string name="settings_title">Month Calendar widget</string>
+    <string name="preview_hint">Live preview on your wallpaper</string>
+    <string name="appearance">Appearance</string>
+    <string name="transparency">Background transparency</string>
+    <string name="theme">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">System</string>
+    <string name="week_start">Week starts on</string>
+    <string name="sunday">Sunday</string>
+    <string name="monday">Monday</string>
+    <string name="sunday_red">Sundays in red</string>
+    <string name="saturday_blue">Saturdays in blue</string>
+    <string name="event_marks">Mark days that have events</string>
+    <string name="month_arrows">Show arrows to change month</string>
+    <string name="calendars_title">Google Calendar</string>
+    <string name="calendars_hint">Events come from the calendars synced on this phone. Untick any you don\'t want on the widget.</string>
+    <string name="no_google">No Google calendars found on this phone yet. Open Settings → Accounts → Google, and make sure Calendar sync is on. If there is no Calendar switch, install the Google Calendar app from the Play Store, open it once, then come back here.</string>
+    <string name="no_permission">The widget needs permission to read your calendar to show events.</string>
+    <string name="grant_button">Allow calendar access</string>
+    <string name="open_app_settings">Open app permissions</string>
+    <string name="sync_now">Sync Google Calendar now</string>
+    <string name="syncing">Sync requested. The widget updates when it finishes.</string>
+    <string name="add_widget">Add widget to home screen</string>
+    <string name="add_widget_hint">Or: long-press an empty spot on your home screen → Widgets → Month Calendar → \"Month and today\".</string>
+    <string name="done">Done</string>
+    <string name="pin_unsupported">Your launcher doesn\'t support adding widgets from apps. Use the steps below instead.</string>
+    <string name="tips_title">Tips</string>
+    <string name="tips">• Tap a date to see its events. Tap the month name to jump back to today or open your calendar.\n• Tap an event to open it.\n• If the date doesn\'t change after midnight, allow this app to run in the background: Settings → Battery → Background power consumption management → Month Calendar → Allow.</string>
+</resources>

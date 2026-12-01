@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Used by the "Follow system" theme; values-night overrides these. -->
+    <color name="auto_today">#FF1B1B1D</color>
+    <color name="accent">#FFFF5B5B</color>
+    <color name="icon_bg">#FF1F1F21</color>
+</resources>

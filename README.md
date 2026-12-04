@@ -1,11 +1,11 @@
 # Month & Today Calendar Widget
 
-![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?logo=android&logoColor=white)
+![Android](https://img.shields.io/badge/Android-8.0%E2%80%9317%20(API%2026%2B)-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-1.9-7F52FF?logo=kotlin&logoColor=white)
-![Release](https://img.shields.io/badge/Release-v1.1-blue.svg)
+[![Download APK](https://img.shields.io/badge/Release-v1.1%20%7C%20Download%20APK-blue.svg)](https://github.com/trnqlo85/Month-Calendar-Widget/releases/latest)
 ![License](https://img.shields.io/badge/License-MIT-blue.svg)
 
-A clean, lightweight Android home screen widget recreating Samsung One UI's **Month and today (5×2)** calendar widget — built in Kotlin for **Vivo (OriginOS / FuntouchOS)**, Pixel, Xiaomi, Oppo, and any Android 8.0+ phone that lacks it.
+A clean, lightweight, resizable Android home screen widget recreating Samsung One UI's **Month and today (5×2)** calendar widget — built in Kotlin for **any Android 8.0+ phone** (Pixel, Xiaomi / HyperOS, Oppo / ColorOS, OnePlus / OxygenOS, Vivo / OriginOS, Realme, Nothing, Motorola, Sony, Samsung) and custom launchers (Nova, Lawnchair, Smart Launcher, and more).
 
 ## Screenshots
 
@@ -23,8 +23,9 @@ A clean, lightweight Android home screen widget recreating Samsung One UI's **Mo
   - **Cal | Events** — Monthly calendar on the left, selected day's events timeline on the right.
   - **Events | Cal** — Selected day's events timeline on the left, monthly calendar on the right.
   - **2 Months** — Current and next month side-by-side (with event dots and month arrows, no events list).
-- **Persistent In-Widget Date Selection:** Tap any date on the calendar to highlight it with an outlined ring and view that day's Google Calendar events (with an ordinal date header like `11th December`). Selected dates stay displayed until you tap another date or tap **Today**. Tap an event to open it in your calendar app, or tap an empty day's area to create a new event for that date.
-- **Event Indicator Dots:** Colored dots appear below every date that has scheduled events, automatically matching your Google Calendar colors.
+- **Resizable & Multi-Widget Support:** Defaults to `5×2`, and resizes horizontally and vertically (`resizeMode="horizontal|vertical"`) from ~`4×2` (`220dp × 110dp`) up to larger home screen grids. Add multiple independent widgets — each remembers its own layout, theme, opacity, and filtered calendars.
+- **Persistent In-Widget Date Selection:** Tap any date on the calendar to highlight it with an outlined ring and view that day's events (with an ordinal date header like `11th December`). Selected dates stay displayed until you tap another date or tap **Today**. Tap an event to open it in your calendar app, or tap an empty day's area to create a new event for that date.
+- **Event Indicator Dots:** Colored dots appear below every date that has scheduled events, automatically matching your calendar colors.
 - **Month Navigation Arrows (`<` / `>`) & Quick Reset:** Browse backward and forward across months directly on the widget. Tap the month title while viewing another month to jump straight back to Today.
 - **Discreet Settings Gear:** A subtle gear icon in the top-right corner opens widget settings with live preview and instant apply, returning directly to your home screen when done.
 - **Full Appearance Customization:**
@@ -35,25 +36,36 @@ A clean, lightweight Android home screen widget recreating Samsung One UI's **Mo
   - Independent toggles to **Color Sunday in Red** and **Color Saturday in Blue**
   - Start week on **Sunday** or **Monday**
   - Optional **Show Upcoming if Today is Empty** (next 7 days)
-  - **Multi-calendar picker** to filter which Google Calendars appear
+  - **Multi-calendar picker** to filter which calendars appear
   - **Launcher App Shortcuts:** Long-press the app icon for quick access to **Widget Settings** and **Sync Calendar**
-- **Google Calendar Sync & Privacy:** Reads directly from Android's synced `CalendarContract` provider with zero internet permission — all data stays 100% on-device.
+- **Works with Any Synced Calendar:** Reads directly from Android's standard `CalendarContract` provider, so it works with **Google Calendar, Outlook, DAVx⁵ / Nextcloud, Exchange, and local calendars** synced on your device.
 
 ## Download & Install
 
-1. Download **`MonthCalendar-v1.1.apk`** from the [latest release](../../releases/latest) on your phone.
+1. Download **`MonthCalendar-v1.1.apk`** from the [latest release](https://github.com/trnqlo85/Month-Calendar-Widget/releases/latest) on your phone.
 2. Tap the APK to install (allow **Install unknown apps** if prompted).
 3. Open **Month & Today Calendar**, tap **Grant Calendar Permission**, and tap **Add Widget to Home Screen** (or long-press your home screen → **Widgets** → **Month & Today Calendar** → **Month and today**).
 4. Customize your layout and theme in the settings screen and tap **Apply**.
 
 > **Upgrading from v1.0:** `v1.1` is a complete Kotlin & Gradle rewrite using a new package ID (`com.trnqlo.samsungcalendarwidget`). It installs cleanly alongside `v1.0`, so you can place the new widget and then remove the old `v1.0` widget/app.
 
-> **Vivo (OriginOS / FuntouchOS) Tip:** If midnight date updates are delayed by aggressive battery management, allow **Background power consumption** for *Month & Today Calendar* under **Settings → Battery**.
+### Keeping Midnight Updates Reliable (Battery Optimization)
 
-## Permissions
+Android OEM skins aggressively pause background alarms at midnight. If the highlighted "Today" date doesn't roll over automatically overnight, exempt **Month & Today Calendar** from battery restrictions:
 
-- `READ_CALENDAR` — Reads your locally synced Google Calendar events and calendar colors. No network requests or analytics.
-- `RECEIVE_BOOT_COMPLETED` — Reschedules the midnight date-rollover update after a reboot.
+- **Xiaomi / Redmi / POCO (HyperOS / MIUI):** *App Info → Battery saver → No restrictions* (and enable *Autostart* if available)
+- **Oppo / OnePlus / Realme (ColorOS / OxygenOS / Realme UI):** *App Info → Battery usage → Allow background activity* / *Allow auto-launch*
+- **Vivo / iQOO (OriginOS / FuntouchOS):** *Settings → Battery → Background power consumption → Unrestricted / High background power usage*
+- **Pixel / Motorola / Nothing / Sony / Samsung (Stock Android / One UI):** *App Info → App battery usage → Unrestricted*
+
+## Permissions & Privacy
+
+The app requests only two permissions:
+
+- `READ_CALENDAR` — Read-only access to your locally synced calendar events and calendar colors.
+- `RECEIVE_BOOT_COMPLETED` — Reschedules the midnight date-rollover update after a phone reboot.
+
+**What it does NOT request:** **no `INTERNET` permission**, **no `WRITE_CALENDAR`** (it cannot modify or delete your events), no location, and no analytics or trackers — 100% offline and on-device.
 
 ## Building from Source
 

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="300dp"
+    android:height="140dp"
+    android:viewportWidth="300"
+    android:viewportHeight="140">
+    <path
+        android:fillColor="#CC1F2126"
+        android:pathData="M22,4 L278,4 A18,18 0 0,1 296,22 L296,118 A18,18 0 0,1 278,136 L22,136 A18,18 0 0,1 4,118 L4,22 A18,18 0 0,1 22,4 Z" />
+    <!-- Month bar -->
+    <path android:fillColor="#F5F5F7" android:pathData="M18,18 h58 v8 h-58 z" />
+    <!-- Sunday column red indicator -->
+    <path android:fillColor="#EF5350" android:pathData="M20,38 h10 v6 h-10 z M20,56 h10 v6 h-10 z M20,74 h10 v6 h-10 z M20,92 h10 v6 h-10 z M20,110 h10 v6 h-10 z" />
+    <!-- Calendar dots -->
+    <path android:fillColor="#C5C8D0" android:pathData="M42,38 h116 v6 h-116 z M42,56 h116 v6 h-116 z M42,74 h116 v6 h-116 z M42,92 h116 v6 h-116 z M42,110 h72 v6 h-72 z" />
+    <!-- Today highlight -->
+    <path android:fillColor="#FFFFFF" android:pathData="M104,88 h18 v14 h-18 z" />
+    <!-- Timeline line -->
+    <path android:fillColor="#40FFFFFF" android:pathData="M182,36 h1.5 v84 h-1.5 z" />
+    <!-- Event 1 -->
+    <path android:fillColor="#4E8DF5" android:pathData="M182.75,41 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path android:fillColor="#F5F5F7" android:pathData="M194,37 h72 v6 h-72 z" />
+    <path android:fillColor="#A5A9B4" android:pathData="M194,47 h40 v4 h-40 z" />
+    <!-- Event 2 -->
+    <path android:fillColor="#EF5350" android:pathData="M182.75,71 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path android:fillColor="#F5F5F7" android:pathData="M194,67 h64 v6 h-64 z" />
+    <path android:fillColor="#A5A9B4" android:pathData="M194,77 h78 v4 h-78 z" />
+    <!-- Event 3 -->
+    <path android:fillColor="#9CCC65" android:pathData="M182.75,101 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path android:fillColor="#F5F5F7" android:pathData="M194,97 h56 v6 h-56 z" />
+    <path android:fillColor="#A5A9B4" android:pathData="M194,107 h78 v4 h-78 z" />
+</vector>

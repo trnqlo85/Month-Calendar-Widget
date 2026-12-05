@@ -40,6 +40,7 @@ class MainActivity : AppCompatActivity() {
 
         if (intent?.action == MonthCalendarWidgetProvider.ACTION_REFRESH) {
             MonthCalendarWidgetProvider.updateAllWidgets(this)
+            MonthCalendarWidgetProvider.schedulePeriodicSync(this)
             Toast.makeText(this, "Calendar synced!", Toast.LENGTH_SHORT).show()
             finish()
             return
@@ -65,6 +66,7 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btn_refresh_now).setOnClickListener {
             MonthCalendarWidgetProvider.updateAllWidgets(this)
+            MonthCalendarWidgetProvider.schedulePeriodicSync(this)
             Toast.makeText(this, "Widgets refreshed with Google Calendar", Toast.LENGTH_SHORT).show()
         }
     }

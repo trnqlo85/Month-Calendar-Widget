@@ -11,6 +11,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.CalendarContract
+import android.widget.Toast
 import java.util.Calendar
 
 class MonthCalendarWidgetProvider : AppWidgetProvider() {
@@ -25,6 +26,7 @@ class MonthCalendarWidgetProvider : AppWidgetProvider() {
         }
         ShortcutHelper.registerShortcuts(context)
         scheduleMidnightUpdate(context)
+        schedulePeriodicSync(context)
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -40,11 +42,13 @@ class MonthCalendarWidgetProvider : AppWidgetProvider() {
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         scheduleMidnightUpdate(context)
+        schedulePeriodicSync(context)
     }
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
         cancelMidnightUpdate(context)
+        cancelPeriodicSync(context)
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
@@ -120,16 +124,31 @@ class MonthCalendarWidgetProvider : AppWidgetProvider() {
                 }
             }
             ACTION_OPEN_EVENT -> {
-                val eventId = intent.getLongExtra(EXTRA_EVENT_ID, -1L)
-                if (eventId != -1L) {
-                    val eventUri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId)
-                    val openIntent = Intent(Intent.ACTION_VIEW, eventUri).apply {
+                if (intent.getBooleanExtra(EXTRA_IS_ADD_EVENT, false)) {
+                    val startMillis = intent.getLongExtra(EXTRA_START_MILLIS, System.currentTimeMillis())
+                    val insertIntent = Intent(Intent.ACTION_INSERT).apply {
+                        data = CalendarContract.Events.CONTENT_URI
+                        putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, startMillis)
+                        putExtra(CalendarContract.EXTRA_EVENT_END_TIME, startMillis + 60L * 60L * 1000L)
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK
                     }
                     try {
-                        context.startActivity(openIntent)
+                        context.startActivity(insertIntent)
                     } catch (_: Exception) {
                         // Ignore if no calendar app is installed
+                    }
+                } else {
+                    val eventId = intent.getLongExtra(EXTRA_EVENT_ID, -1L)
+                    if (eventId != -1L) {
+                        val eventUri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId)
+                        val openIntent = Intent(Intent.ACTION_VIEW, eventUri).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                        try {
+                            context.startActivity(openIntent)
+                        } catch (_: Exception) {
+                            // Ignore if no calendar app is installed
+                        }
                     }
                 }
             }
@@ -145,17 +164,32 @@ class MonthCalendarWidgetProvider : AppWidgetProvider() {
                 }
                 updateAllWidgets(context)
                 scheduleMidnightUpdate(context)
+                schedulePeriodicSync(context)
+            }
+            ACTION_MANUAL_SYNC -> {
+                updateAllWidgets(context)
+                scheduleMidnightUpdate(context)
+                schedulePeriodicSync(context)
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.calendar_synced_toast),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
             Intent.ACTION_PROVIDER_CHANGED,
+            ACTION_PERIODIC_SYNC,
             ACTION_REFRESH -> {
                 updateAllWidgets(context)
                 scheduleMidnightUpdate(context)
+                schedulePeriodicSync(context)
             }
         }
     }
 
     companion object {
         const val ACTION_REFRESH = "com.trnqlo.samsungcalendarwidget.ACTION_REFRESH"
+        const val ACTION_PERIODIC_SYNC = "com.trnqlo.samsungcalendarwidget.ACTION_PERIODIC_SYNC"
+        const val ACTION_MANUAL_SYNC = "com.trnqlo.samsungcalendarwidget.ACTION_MANUAL_SYNC"
         const val ACTION_MIDNIGHT_UPDATE = "com.trnqlo.samsungcalendarwidget.ACTION_MIDNIGHT_UPDATE"
         const val ACTION_OPEN_EVENT = "com.trnqlo.samsungcalendarwidget.ACTION_OPEN_EVENT"
         const val ACTION_SELECT_DAY = "com.trnqlo.samsungcalendarwidget.ACTION_SELECT_DAY"
@@ -163,6 +197,8 @@ class MonthCalendarWidgetProvider : AppWidgetProvider() {
         const val ACTION_NEXT_MONTH = "com.trnqlo.samsungcalendarwidget.ACTION_NEXT_MONTH"
         const val ACTION_RESET_TODAY = "com.trnqlo.samsungcalendarwidget.ACTION_RESET_TODAY"
         const val EXTRA_EVENT_ID = "extra_event_id"
+        const val EXTRA_IS_ADD_EVENT = "extra_is_add_event"
+        const val EXTRA_START_MILLIS = "extra_start_millis"
         const val EXTRA_YEAR = "extra_year"
         const val EXTRA_MONTH = "extra_month"
         const val EXTRA_DAY_NUM = "extra_day_num"
@@ -172,6 +208,9 @@ class MonthCalendarWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
+            if (CalendarRepository.hasCalendarPermission(context)) {
+                WidgetPrefs.setLastSyncMillis(context)
+            }
             val config = WidgetPrefs.load(context, appWidgetId)
             val views = WidgetRenderer.buildRemoteViews(context, appWidgetId)
             appWidgetManager.updateAppWidget(appWidgetId, views)
@@ -232,6 +271,46 @@ class MonthCalendarWidgetProvider : AppWidgetProvider() {
             return PendingIntent.getBroadcast(
                 context,
                 9001,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        fun schedulePeriodicSync(context: Context) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+            alarmManager?.cancel(periodicSyncPendingIntent(context))
+
+            if (getActiveWidgetIds(context).isEmpty()) {
+                CalendarContentJobService.cancel(context)
+                return
+            }
+
+            CalendarContentJobService.schedule(context)
+
+            val intervalMinutes = WidgetPrefs.getSyncIntervalMinutes(context)
+            if (intervalMinutes <= 0) return
+
+            val triggerAtMillis = System.currentTimeMillis() + intervalMinutes * 60_000L
+            alarmManager?.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                periodicSyncPendingIntent(context)
+            )
+        }
+
+        fun cancelPeriodicSync(context: Context) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+            alarmManager?.cancel(periodicSyncPendingIntent(context))
+            CalendarContentJobService.cancel(context)
+        }
+
+        private fun periodicSyncPendingIntent(context: Context): PendingIntent {
+            val intent = Intent(context, MonthCalendarWidgetProvider::class.java).apply {
+                action = ACTION_PERIODIC_SYNC
+            }
+            return PendingIntent.getBroadcast(
+                context,
+                9002,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )

@@ -8,5 +8,9 @@
     <string name="grant_permission_hint">Tap to grant calendar access</string>
     <string name="save_and_apply">Save &amp; Apply</string>
     <string name="select_calendars">Select Google Calendars</string>
+    <string name="select_calendars_short">Select Calendars</string>
     <string name="all_calendars_selected">All synced calendars</string>
+    <string name="add_event">Add event</string>
+    <string name="sync_now">Sync Now</string>
+    <string name="calendar_synced_toast">Calendar synced</string>
 </resources>

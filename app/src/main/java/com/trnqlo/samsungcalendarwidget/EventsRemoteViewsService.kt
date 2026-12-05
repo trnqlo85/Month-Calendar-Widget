@@ -28,6 +28,7 @@ class EventsRemoteViewsFactory(
 
     private var events: List<CalendarEventItem> = emptyList()
     private var config: WidgetConfig = WidgetConfig()
+    private var activeStartMillis: Long = System.currentTimeMillis()
 
     override fun onCreate() {
         reloadData()
@@ -40,6 +41,14 @@ class EventsRemoteViewsFactory(
     private fun reloadData() {
         config = WidgetPrefs.load(context, appWidgetId)
         val selectedDate = WidgetPrefs.getSelectedDate(context, appWidgetId)
+        val now = Calendar.getInstance()
+        val activeYear = selectedDate?.year ?: now.get(Calendar.YEAR)
+        val activeMonth = selectedDate?.month ?: now.get(Calendar.MONTH)
+        val activeDay = selectedDate?.day ?: now.get(Calendar.DAY_OF_MONTH)
+        activeStartMillis = Calendar.getInstance().apply {
+            set(activeYear, activeMonth, activeDay, 9, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
         events = CalendarRepository.getEventsForWidget(context, config, selectedDate)
     }
 
@@ -47,14 +56,13 @@ class EventsRemoteViewsFactory(
         events = emptyList()
     }
 
-    override fun getCount(): Int = events.size
+    override fun getCount(): Int = if (events.isEmpty()) 0 else events.size + 1
 
     override fun getViewAt(position: Int): RemoteViews {
-        if (position < 0 || position >= events.size) {
+        if (position < 0 || events.isEmpty() || position > events.size) {
             return RemoteViews(context.packageName, R.layout.item_event)
         }
 
-        val item = events[position]
         val isDark = config.isDarkTheme(context)
         val primaryText = ContextCompat.getColor(
             context,
@@ -65,14 +73,19 @@ class EventsRemoteViewsFactory(
             if (isDark) R.color.text_secondary_dark else R.color.text_secondary_light
         )
 
-        return WidgetRenderer.buildEventItemRemoteViews(context, item, primaryText, secondaryText)
+        if (position == events.size) {
+            return WidgetRenderer.buildAddEventItemRemoteViews(context, secondaryText, activeStartMillis)
+        }
+
+        return WidgetRenderer.buildEventItemRemoteViews(context, events[position], primaryText, secondaryText)
     }
 
     override fun getLoadingView(): RemoteViews? = null
 
-    override fun getViewTypeCount(): Int = 1
+    override fun getViewTypeCount(): Int = 2
 
     override fun getItemId(position: Int): Long {
+        if (position == events.size) return -100L
         return events.getOrNull(position)?.eventId ?: position.toLong()
     }
 

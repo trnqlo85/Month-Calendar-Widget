@@ -8,6 +8,7 @@ import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -26,7 +27,9 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.slider.Slider
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 class WidgetConfigActivity : AppCompatActivity() {
@@ -54,7 +57,10 @@ class WidgetConfigActivity : AppCompatActivity() {
     private lateinit var rowUpcomingIfEmpty: View
     private lateinit var switchUpcomingIfEmpty: MaterialSwitch
     private lateinit var txtCalendarStatus: TextView
+    private lateinit var syncIntervalToggleGroup: MaterialButtonToggleGroup
+    private lateinit var txtSyncIntervalDescription: TextView
     private lateinit var btnSelectCalendars: MaterialButton
+    private lateinit var btnSyncNow: MaterialButton
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -136,7 +142,10 @@ class WidgetConfigActivity : AppCompatActivity() {
         rowUpcomingIfEmpty = findViewById(R.id.row_upcoming_if_empty)
         switchUpcomingIfEmpty = findViewById(R.id.switch_upcoming_if_empty)
         txtCalendarStatus = findViewById(R.id.txt_calendar_status)
+        syncIntervalToggleGroup = findViewById(R.id.sync_interval_toggle_group)
+        txtSyncIntervalDescription = findViewById(R.id.txt_sync_interval_description)
         btnSelectCalendars = findViewById(R.id.btn_select_calendars)
+        btnSyncNow = findViewById(R.id.btn_sync_now)
     }
 
     private fun populateInitialControls() {
@@ -172,6 +181,17 @@ class WidgetConfigActivity : AppCompatActivity() {
         switchBlueSaturday.isChecked = currentConfig.blueSaturday
         switchWeekMonday.isChecked = currentConfig.weekStartsMonday
         switchUpcomingIfEmpty.isChecked = currentConfig.showUpcomingIfEmpty
+
+        val syncMinutes = WidgetPrefs.getSyncIntervalMinutes(this)
+        val checkedSyncId = when (syncMinutes) {
+            WidgetPrefs.SYNC_INTERVAL_OFF -> R.id.btn_sync_off
+            WidgetPrefs.SYNC_INTERVAL_30_MIN -> R.id.btn_sync_30m
+            WidgetPrefs.SYNC_INTERVAL_60_MIN -> R.id.btn_sync_60m
+            WidgetPrefs.SYNC_INTERVAL_180_MIN -> R.id.btn_sync_180m
+            else -> R.id.btn_sync_15m
+        }
+        syncIntervalToggleGroup.check(checkedSyncId)
+        updateSyncIntervalDescription(syncMinutes)
     }
 
     private fun updateLayoutModeUi(layoutMode: Int) {
@@ -285,26 +305,71 @@ class WidgetConfigActivity : AppCompatActivity() {
             }
         }
 
+        syncIntervalToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val minutes = when (checkedId) {
+                R.id.btn_sync_off -> WidgetPrefs.SYNC_INTERVAL_OFF
+                R.id.btn_sync_30m -> WidgetPrefs.SYNC_INTERVAL_30_MIN
+                R.id.btn_sync_60m -> WidgetPrefs.SYNC_INTERVAL_60_MIN
+                R.id.btn_sync_180m -> WidgetPrefs.SYNC_INTERVAL_180_MIN
+                else -> WidgetPrefs.SYNC_INTERVAL_15_MIN
+            }
+            WidgetPrefs.setSyncIntervalMinutes(this, minutes)
+            updateSyncIntervalDescription(minutes)
+            MonthCalendarWidgetProvider.schedulePeriodicSync(this)
+        }
+
+        btnSyncNow.setOnClickListener {
+            if (!CalendarRepository.hasCalendarPermission(this)) {
+                requestPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
+                return@setOnClickListener
+            }
+            WidgetPrefs.setLastSyncMillis(this)
+            MonthCalendarWidgetProvider.updateAllWidgets(this)
+            MonthCalendarWidgetProvider.schedulePeriodicSync(this)
+            updateCalendarStatusText()
+            renderLivePreview()
+            Toast.makeText(this, getString(R.string.calendar_synced_toast), Toast.LENGTH_SHORT).show()
+        }
+
         val saveClick = View.OnClickListener { saveAndFinish() }
         findViewById<MaterialButton>(R.id.btn_save_top).setOnClickListener(saveClick)
         findViewById<MaterialButton>(R.id.btn_save_bottom).setOnClickListener(saveClick)
     }
 
+    private fun updateSyncIntervalDescription(minutes: Int) {
+        txtSyncIntervalDescription.text = when (minutes) {
+            WidgetPrefs.SYNC_INTERVAL_OFF -> "Manual sync only (tap Sync Now or ↻ on widget)"
+            WidgetPrefs.SYNC_INTERVAL_30_MIN -> "Checks every 30 min & watches Google Calendar for instant changes"
+            WidgetPrefs.SYNC_INTERVAL_60_MIN -> "Checks every 1 hour & watches Google Calendar for instant changes"
+            WidgetPrefs.SYNC_INTERVAL_180_MIN -> "Checks every 3 hours & watches Google Calendar for instant changes"
+            else -> "Checks every 15 min & watches Google Calendar for instant changes"
+        }
+    }
+
     private fun updateCalendarStatusText() {
         if (!CalendarRepository.hasCalendarPermission(this)) {
             txtCalendarStatus.text = "Calendar permission not granted yet. Tap below to allow Google Calendar sync."
-            btnSelectCalendars.text = "Grant Calendar Permission"
+            btnSelectCalendars.text = "Grant Permission"
             return
         }
 
-        btnSelectCalendars.text = getString(R.string.select_calendars)
+        btnSelectCalendars.text = getString(R.string.select_calendars_short)
         val selected = currentConfig.selectedCalendarIds
         val calendars = CalendarRepository.getCalendars(this)
-        txtCalendarStatus.text = when {
+        val baseStatus = when {
             calendars.isEmpty() -> "No synced calendars found. Ensure Google Calendar is signed in."
             selected == null -> "All synced calendars (${calendars.count { it.isVisible }} visible)"
             selected.isEmpty() -> "No calendars selected"
             else -> "${selected.size} of ${calendars.size} calendars selected"
+        }
+        val lastSyncMillis = WidgetPrefs.getLastSyncMillis(this)
+        txtCalendarStatus.text = if (lastSyncMillis > 0L) {
+            val pattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a"
+            val timeStr = SimpleDateFormat(pattern, Locale.getDefault()).format(Date(lastSyncMillis))
+            "$baseStatus · Last synced: $timeStr"
+        } else {
+            baseStatus
         }
     }
 
@@ -423,6 +488,10 @@ class WidgetConfigActivity : AppCompatActivity() {
 
         root.findViewById<ImageView>(R.id.btn_prev_month).setColorFilter(secondaryText, PorterDuff.Mode.SRC_IN)
         root.findViewById<ImageView>(R.id.btn_next_month).setColorFilter(secondaryText, PorterDuff.Mode.SRC_IN)
+        root.findViewById<ImageView>(R.id.btn_refresh).apply {
+            setColorFilter(secondaryText, PorterDuff.Mode.SRC_IN)
+            alpha = 0.55f
+        }
         root.findViewById<ImageView>(R.id.btn_settings).apply {
             setColorFilter(secondaryText, PorterDuff.Mode.SRC_IN)
             alpha = 0.55f
@@ -679,6 +748,8 @@ class WidgetConfigActivity : AppCompatActivity() {
                 WidgetPrefs.save(this, id, finalConfig)
             }
             MonthCalendarWidgetProvider.updateAllWidgets(this)
+            MonthCalendarWidgetProvider.scheduleMidnightUpdate(this)
+            MonthCalendarWidgetProvider.schedulePeriodicSync(this)
             Toast.makeText(this, "Settings saved & applied", Toast.LENGTH_SHORT).show()
             finish()
             return
@@ -690,6 +761,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         val appWidgetManager = AppWidgetManager.getInstance(this)
         MonthCalendarWidgetProvider.updateWidget(this, appWidgetManager, appWidgetId)
         MonthCalendarWidgetProvider.scheduleMidnightUpdate(this)
+        MonthCalendarWidgetProvider.schedulePeriodicSync(this)
 
         val resultIntent = Intent().apply {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
@@ -703,11 +775,34 @@ class WidgetConfigActivity : AppCompatActivity() {
         private val primaryText: Int,
         private val secondaryText: Int
     ) : BaseAdapter() {
-        override fun getCount(): Int = items.size
-        override fun getItem(position: Int): CalendarEventItem = items[position]
-        override fun getItemId(position: Int): Long = items[position].eventId
+        private val typeEvent = 0
+        private val typeAddEvent = 1
+
+        override fun getViewTypeCount(): Int = 2
+        override fun getItemViewType(position: Int): Int {
+            return if (position == items.size) typeAddEvent else typeEvent
+        }
+
+        override fun getCount(): Int = if (items.isEmpty()) 0 else items.size + 1
+        override fun getItem(position: Int): Any = if (position == items.size) Unit else items[position]
+        override fun getItemId(position: Int): Long =
+            if (position == items.size) -100L else items[position].eventId
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            if (getItemViewType(position) == typeAddEvent) {
+                val view = convertView ?: LayoutInflater.from(this@WidgetConfigActivity)
+                    .inflate(R.layout.item_add_event, parent, false)
+                view.findViewById<TextView>(R.id.add_event_label).apply {
+                    text = getString(R.string.add_event)
+                    setTextColor(secondaryText)
+                }
+                view.findViewById<ImageView>(R.id.add_event_icon).apply {
+                    setColorFilter(secondaryText, PorterDuff.Mode.SRC_IN)
+                    alpha = 0.78f
+                }
+                return view
+            }
+
             val view = convertView ?: LayoutInflater.from(this@WidgetConfigActivity)
                 .inflate(R.layout.item_event, parent, false)
             val item = items[position]

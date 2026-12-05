@@ -11,8 +11,8 @@ android {
         applicationId = "com.trnqlo.samsungcalendarwidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.1"
+        versionCode = 7
+        versionName = "1.2"
         resValue("string", "app_name", "Month & Today Calendar")
         resValue("string", "widget_name", "Month and today")
     }

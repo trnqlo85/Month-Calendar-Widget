@@ -57,6 +57,23 @@ object WidgetPrefs {
     const val DEFAULT_DAY_NUMBER_SIZE_SP = 10.0f
     const val DEFAULT_CORNER_RADIUS_DP = 22
 
+    const val SYNC_INTERVAL_OFF = 0
+    const val SYNC_INTERVAL_15_MIN = 15
+    const val SYNC_INTERVAL_30_MIN = 30
+    const val SYNC_INTERVAL_60_MIN = 60
+    const val SYNC_INTERVAL_180_MIN = 180
+    const val DEFAULT_SYNC_INTERVAL_MINUTES = SYNC_INTERVAL_15_MIN
+
+    private val VALID_SYNC_INTERVALS = setOf(
+        SYNC_INTERVAL_OFF,
+        SYNC_INTERVAL_15_MIN,
+        SYNC_INTERVAL_30_MIN,
+        SYNC_INTERVAL_60_MIN,
+        SYNC_INTERVAL_180_MIN
+    )
+    private const val KEY_SYNC_INTERVAL_MINUTES = "global_sync_interval_minutes"
+    private const val KEY_LAST_SYNC_MILLIS = "global_last_sync_millis"
+
     private fun key(widgetId: Int, suffix: String) = "w_${widgetId}_$suffix"
 
     private fun todayYmdKey(): Int {
@@ -209,5 +226,27 @@ object WidgetPrefs {
             }
             commit()
         }
+    }
+
+    fun getSyncIntervalMinutes(context: Context): Int {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val value = prefs.getInt(KEY_SYNC_INTERVAL_MINUTES, DEFAULT_SYNC_INTERVAL_MINUTES)
+        return if (value in VALID_SYNC_INTERVALS) value else DEFAULT_SYNC_INTERVAL_MINUTES
+    }
+
+    fun setSyncIntervalMinutes(context: Context, minutes: Int) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val sanitized = if (minutes in VALID_SYNC_INTERVALS) minutes else DEFAULT_SYNC_INTERVAL_MINUTES
+        prefs.edit().putInt(KEY_SYNC_INTERVAL_MINUTES, sanitized).commit()
+    }
+
+    fun getLastSyncMillis(context: Context): Long {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getLong(KEY_LAST_SYNC_MILLIS, 0L)
+    }
+
+    fun setLastSyncMillis(context: Context, millis: Long = System.currentTimeMillis()) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putLong(KEY_LAST_SYNC_MILLIS, millis).apply()
     }
 }

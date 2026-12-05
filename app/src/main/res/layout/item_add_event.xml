@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/add_event_item_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="14dp"
+    android:paddingBottom="6dp">
+
+    <ImageView
+        android:id="@+id/add_event_icon"
+        android:layout_width="9dp"
+        android:layout_height="9dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_add_event" />
+
+    <TextView
+        android:id="@+id/add_event_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="@string/add_event"
+        android:textColor="@color/text_secondary_dark"
+        android:textSize="11.5sp" />
+
+</LinearLayout>

@@ -44,6 +44,8 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_REFRESH" />
+                <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_PERIODIC_SYNC" />
+                <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_MANUAL_SYNC" />
                 <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_MIDNIGHT_UPDATE" />
                 <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_SELECT_DAY" />
                 <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_PREV_MONTH" />
@@ -64,6 +66,11 @@
             android:name=".EventsRemoteViewsService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <service
+            android:name=".CalendarContentJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
     </application>
 

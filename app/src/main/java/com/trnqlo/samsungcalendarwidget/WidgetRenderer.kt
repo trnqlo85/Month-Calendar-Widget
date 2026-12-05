@@ -207,12 +207,25 @@ object WidgetRenderer {
         val displayYear = displayCal.get(Calendar.YEAR)
         val displayMonth = displayCal.get(Calendar.MONTH)
 
-        // 3. Discreet gear button for Settings + month prev/next arrows
+        // 3. Discreet gear & sync buttons + month prev/next arrows
         views.setInt(R.id.btn_settings, "setColorFilter", colors.secondaryText)
         views.setInt(R.id.btn_settings, "setImageAlpha", 150)
         views.setOnClickPendingIntent(
             R.id.btn_settings,
             createOpenSettingsPendingIntent(context, appWidgetId)
+        )
+
+        views.setInt(R.id.btn_refresh, "setColorFilter", colors.secondaryText)
+        views.setInt(R.id.btn_refresh, "setImageAlpha", 150)
+        views.setOnClickPendingIntent(
+            R.id.btn_refresh,
+            createActionBroadcastPendingIntent(
+                context = context,
+                appWidgetId = appWidgetId,
+                action = MonthCalendarWidgetProvider.ACTION_MANUAL_SYNC,
+                uriTag = "sync",
+                requestCode = appWidgetId * 1000 + 911
+            )
         )
 
         views.setInt(R.id.btn_prev_month, "setColorFilter", colors.secondaryText)
@@ -371,11 +384,17 @@ object WidgetRenderer {
                 }
                 val builder = RemoteViews.RemoteCollectionItems.Builder()
                     .setHasStableIds(false)
-                    .setViewTypeCount(1)
+                    .setViewTypeCount(2)
                 for ((index, item) in events.withIndex()) {
                     builder.addItem(
                         index.toLong(),
                         buildEventItemRemoteViews(context, item, colors.primaryText, colors.secondaryText)
+                    )
+                }
+                if (events.isNotEmpty()) {
+                    builder.addItem(
+                        events.size.toLong(),
+                        buildAddEventItemRemoteViews(context, colors.secondaryText, activeCal.timeInMillis)
                     )
                 }
                 views.setRemoteAdapter(R.id.events_list, builder.build())
@@ -429,6 +448,25 @@ object WidgetRenderer {
             putExtra(MonthCalendarWidgetProvider.EXTRA_EVENT_ID, item.eventId)
         }
         views.setOnClickFillInIntent(R.id.event_item_root, fillInIntent)
+        return views
+    }
+
+    fun buildAddEventItemRemoteViews(
+        context: Context,
+        secondaryText: Int,
+        startMillis: Long
+    ): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.item_add_event)
+        views.setTextViewText(R.id.add_event_label, context.getString(R.string.add_event))
+        views.setTextColor(R.id.add_event_label, secondaryText)
+        views.setInt(R.id.add_event_icon, "setColorFilter", secondaryText)
+        views.setInt(R.id.add_event_icon, "setImageAlpha", 200)
+
+        val fillInIntent = Intent().apply {
+            putExtra(MonthCalendarWidgetProvider.EXTRA_IS_ADD_EVENT, true)
+            putExtra(MonthCalendarWidgetProvider.EXTRA_START_MILLIS, startMillis)
+        }
+        views.setOnClickFillInIntent(R.id.add_event_item_root, fillInIntent)
         return views
     }
 

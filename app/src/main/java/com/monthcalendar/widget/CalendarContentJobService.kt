@@ -1,4 +1,4 @@
-package com.trnqlo.samsungcalendarwidget
+package com.monthcalendar.widget
 
 import android.app.job.JobInfo
 import android.app.job.JobParameters

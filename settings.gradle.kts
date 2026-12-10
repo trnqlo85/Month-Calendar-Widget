@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SamsungCalendarWidget"
+rootProject.name = "MonthCalendarWidget"
 include(":app")

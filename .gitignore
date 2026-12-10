@@ -11,6 +11,7 @@ captures/
 
 # Local configuration & secrets
 local.properties
+keystore.properties
 *.jks
 *.keystore
 

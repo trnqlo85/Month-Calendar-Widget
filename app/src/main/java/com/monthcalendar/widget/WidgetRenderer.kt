@@ -1,4 +1,4 @@
-package com.trnqlo.samsungcalendarwidget
+package com.monthcalendar.widget
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -99,6 +99,27 @@ object WidgetRenderer {
         val timelineColor: Int
     )
 
+    fun computeSafeDayNumberSizeDp(
+        requestedSp: Float,
+        widgetWidthDp: Int,
+        layoutMode: Int,
+        fontScale: Float
+    ): Float {
+        val calendarWidthDp = if (layoutMode == WidgetPrefs.LAYOUT_DUAL_MONTH) {
+            (widgetWidthDp - 32f) * 0.50f
+        } else {
+            (widgetWidthDp - 20f) * 0.49f
+        }
+        val cellWidthDp = (calendarWidthDp / 7f).coerceAtLeast(14f)
+        // Bold 2-digit numbers (e.g. "28") need ~1.25x fontSize + ~3dp padding/breathing room
+        val maxFitDp = ((cellWidthDp - 3.0f) / 1.25f).coerceIn(WidgetPrefs.MIN_DAY_NUMBER_SIZE_SP, 16.0f)
+        val requestedDp = requestedSp.coerceIn(
+            WidgetPrefs.MIN_DAY_NUMBER_SIZE_SP,
+            WidgetPrefs.MAX_DAY_NUMBER_SIZE_SP
+        ) * fontScale.coerceAtLeast(1.0f)
+        return requestedDp.coerceIn(WidgetPrefs.MIN_DAY_NUMBER_SIZE_SP, maxFitDp)
+    }
+
     fun formatOrdinalDayMonth(year: Int, month: Int, day: Int, currentYear: Int): String {
         val cal = Calendar.getInstance().apply {
             set(year, month, day, 12, 0, 0)
@@ -184,6 +205,7 @@ object WidgetRenderer {
         val bgBitmap = createRoundedBgBitmap(
             widthDp = widthDp,
             heightDp = heightDp,
+            density = context.resources.displayMetrics.density,
             bgColor = colors.bgColor,
             alpha255 = config.backgroundAlpha255(),
             cornerRadiusDp = config.cornerRadiusDp
@@ -207,26 +229,7 @@ object WidgetRenderer {
         val displayYear = displayCal.get(Calendar.YEAR)
         val displayMonth = displayCal.get(Calendar.MONTH)
 
-        // 3. Discreet gear & sync buttons + month prev/next arrows
-        views.setInt(R.id.btn_settings, "setColorFilter", colors.secondaryText)
-        views.setInt(R.id.btn_settings, "setImageAlpha", 150)
-        views.setOnClickPendingIntent(
-            R.id.btn_settings,
-            createOpenSettingsPendingIntent(context, appWidgetId)
-        )
-
-        views.setInt(R.id.btn_refresh, "setColorFilter", colors.secondaryText)
-        views.setInt(R.id.btn_refresh, "setImageAlpha", 150)
-        views.setOnClickPendingIntent(
-            R.id.btn_refresh,
-            createActionBroadcastPendingIntent(
-                context = context,
-                appWidgetId = appWidgetId,
-                action = MonthCalendarWidgetProvider.ACTION_MANUAL_SYNC,
-                uriTag = "sync",
-                requestCode = appWidgetId * 1000 + 911
-            )
-        )
+        // 3. Month prev/next arrows
 
         views.setInt(R.id.btn_prev_month, "setColorFilter", colors.secondaryText)
         views.setOnClickPendingIntent(
@@ -260,6 +263,7 @@ object WidgetRenderer {
                 appWidgetId = appWidgetId,
                 config = config,
                 colors = colors,
+                widgetWidthDp = widthDp,
                 targetYear = displayYear,
                 targetMonth = displayMonth,
                 todayYear = todayYear,
@@ -288,6 +292,7 @@ object WidgetRenderer {
                 appWidgetId = appWidgetId,
                 config = config,
                 colors = colors,
+                widgetWidthDp = widthDp,
                 targetYear = nextCal.get(Calendar.YEAR),
                 targetMonth = nextCal.get(Calendar.MONTH),
                 todayYear = todayYear,
@@ -313,6 +318,7 @@ object WidgetRenderer {
                 appWidgetId = appWidgetId,
                 config = config,
                 colors = colors,
+                widgetWidthDp = widthDp,
                 targetYear = displayYear,
                 targetMonth = displayMonth,
                 todayYear = todayYear,
@@ -408,7 +414,7 @@ object WidgetRenderer {
             } else {
                 val serviceIntent = Intent(context, EventsRemoteViewsService::class.java).apply {
                     putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                    data = Uri.parse("samsungcalendarwidget://events/$appWidgetId")
+                    data = Uri.parse("monthcalendarwidget://events/$appWidgetId")
                 }
                 views.setRemoteAdapter(R.id.events_list, serviceIntent)
                 views.setEmptyView(R.id.events_list, R.id.empty_events_view)
@@ -476,6 +482,7 @@ object WidgetRenderer {
         appWidgetId: Int,
         config: WidgetConfig,
         colors: ThemeColors,
+        widgetWidthDp: Int,
         targetYear: Int,
         targetMonth: Int,
         todayYear: Int,
@@ -492,11 +499,16 @@ object WidgetRenderer {
         dayIds: IntArray,
         dayDotIds: IntArray
     ) {
+        val safeDaySizeDp = computeSafeDayNumberSizeDp(
+            requestedSp = config.dayNumberSizeSp,
+            widgetWidthDp = widgetWidthDp,
+            layoutMode = config.layoutMode,
+            fontScale = context.resources.configuration.fontScale
+        )
         val monthName = formatMonthHeader(targetYear, targetMonth, todayYear)
         views.setTextViewText(monthTitleId, monthName)
         views.setTextColor(monthTitleId, colors.primaryText)
-        val titleSizeSp = (config.dayNumberSizeSp + 3.5f).coerceIn(11.5f, 19f)
-        views.setTextViewTextSize(monthTitleId, TypedValue.COMPLEX_UNIT_SP, titleSizeSp)
+        views.setTextViewTextSize(monthTitleId, TypedValue.COMPLEX_UNIT_DIP, 13.5f)
 
         if (monthOffset != 0) {
             views.setOnClickPendingIntent(
@@ -527,11 +539,11 @@ object WidgetRenderer {
         }
         val sundayCol = if (config.weekStartsMonday) 6 else 0
         val saturdayCol = if (config.weekStartsMonday) 5 else 6
-        val dowSizeSp = (config.dayNumberSizeSp * 0.88f).coerceIn(7.5f, 15f)
+        val dowSizeDp = (safeDaySizeDp * 0.88f).coerceIn(7.5f, 13.5f)
 
         for (col in 0..6) {
             views.setTextViewText(dowIds[col], dowLabels[col])
-            views.setTextViewTextSize(dowIds[col], TypedValue.COMPLEX_UNIT_SP, dowSizeSp)
+            views.setTextViewTextSize(dowIds[col], TypedValue.COMPLEX_UNIT_DIP, dowSizeDp)
             val color = when {
                 col == sundayCol && config.redSunday -> colors.sundayRed
                 col == saturdayCol && config.blueSaturday -> colors.saturdayBlue
@@ -558,7 +570,11 @@ object WidgetRenderer {
             if (totalCellsNeeded > 35) View.VISIBLE else View.GONE
         )
 
-        val eventDays = CalendarRepository.getEventDaysForMonth(context, config, targetYear, targetMonth)
+        val eventDays = if (config.showEventDots) {
+            CalendarRepository.getEventDaysForMonth(context, config, targetYear, targetMonth)
+        } else {
+            emptyMap()
+        }
         val isCurrentRealMonth = (targetYear == todayYear && targetMonth == todayMonth)
 
         for (i in 0 until 42) {
@@ -570,7 +586,7 @@ object WidgetRenderer {
             val isSunday = col == sundayCol
             val isSaturday = col == saturdayCol
 
-            views.setTextViewTextSize(dayId, TypedValue.COMPLEX_UNIT_SP, config.dayNumberSizeSp)
+            views.setTextViewTextSize(dayId, TypedValue.COMPLEX_UNIT_DIP, safeDaySizeDp)
 
             if (dayNum in 1..daysInMonth) {
                 if (allowDaySelection) {
@@ -651,17 +667,24 @@ object WidgetRenderer {
                     }
                 }
 
-                val dotColor = eventDays[dayNum]
-                if (dotColor != null) {
-                    views.setViewVisibility(dotId, View.VISIBLE)
-                    views.setInt(dotId, "setColorFilter", dotColor)
+                if (!config.showEventDots) {
+                    views.setViewVisibility(dotId, View.GONE)
                 } else {
-                    views.setViewVisibility(dotId, View.INVISIBLE)
+                    val dotColor = eventDays[dayNum]
+                    if (dotColor != null) {
+                        views.setViewVisibility(dotId, View.VISIBLE)
+                        views.setInt(dotId, "setColorFilter", dotColor)
+                    } else {
+                        views.setViewVisibility(dotId, View.INVISIBLE)
+                    }
                 }
             } else {
                 views.setTextViewText(dayId, "")
                 views.setInt(dayId, "setBackgroundResource", 0)
-                views.setViewVisibility(dotId, View.INVISIBLE)
+                views.setViewVisibility(
+                    dotId,
+                    if (config.showEventDots) View.INVISIBLE else View.GONE
+                )
             }
         }
     }
@@ -675,7 +698,7 @@ object WidgetRenderer {
     ): PendingIntent {
         val intent = Intent(context, MonthCalendarWidgetProvider::class.java).apply {
             action = MonthCalendarWidgetProvider.ACTION_SELECT_DAY
-            data = Uri.parse("samsungcalendarwidget://select/$appWidgetId/$year/$month/$dayNum")
+            data = Uri.parse("monthcalendarwidget://select/$appWidgetId/$year/$month/$dayNum")
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             putExtra(MonthCalendarWidgetProvider.EXTRA_YEAR, year)
             putExtra(MonthCalendarWidgetProvider.EXTRA_MONTH, month)
@@ -698,7 +721,7 @@ object WidgetRenderer {
     ): PendingIntent {
         val intent = Intent(context, MonthCalendarWidgetProvider::class.java).apply {
             this.action = action
-            data = Uri.parse("samsungcalendarwidget://$uriTag/$appWidgetId")
+            data = Uri.parse("monthcalendarwidget://$uriTag/$appWidgetId")
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         }
         return PendingIntent.getBroadcast(
@@ -715,7 +738,7 @@ object WidgetRenderer {
         requestCodeOffset: Int = 900
     ): PendingIntent {
         val intent = Intent(context, WidgetConfigActivity::class.java).apply {
-            data = Uri.parse("samsungcalendarwidget://settings/$appWidgetId")
+            data = Uri.parse("monthcalendarwidget://settings/$appWidgetId")
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -730,18 +753,25 @@ object WidgetRenderer {
     private fun createRoundedBgBitmap(
         widthDp: Int,
         heightDp: Int,
+        density: Float,
         bgColor: Int,
         alpha255: Int,
         cornerRadiusDp: Int
     ): Bitmap {
-        val scale = 0.75f
-        val w = (widthDp.coerceIn(180, 360) * scale).toInt()
-        val h = (heightDp.coerceIn(100, 300) * scale).toInt()
+        val clampedW = widthDp.coerceIn(180, 520).toFloat()
+        val clampedH = heightDp.coerceIn(100, 420).toFloat()
+        val targetScale = density.coerceIn(2.0f, 3.0f)
+        // Cap at ~260k pixels (~1.0 MB ARGB_8888) for crisp corners with zero RemoteViews Binder risk
+        val maxPixels = 260_000f
+        val scale = minOf(targetScale, kotlin.math.sqrt(maxPixels / (clampedW * clampedH)))
+        val w = (clampedW * scale).toInt().coerceAtLeast(1)
+        val h = (clampedH * scale).toInt().coerceAtLeast(1)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
             color = Color.argb(alpha255, Color.red(bgColor), Color.green(bgColor), Color.blue(bgColor))
             style = Paint.Style.FILL
+            isFilterBitmap = true
         }
         val maxR = minOf(w, h) / 2f
         val r = (cornerRadiusDp.coerceIn(0, 36) * scale).coerceAtMost(maxR)

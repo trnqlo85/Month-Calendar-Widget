@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">Samsung-style 5x2 month calendar and today\'s Google Calendar events widget</string>
+    <string name="widget_description">Clean 5x2 month calendar and today\'s Google Calendar events widget</string>
     <string name="config_title">Customize Calendar Widget</string>
     <string name="all_day">All day</string>
     <string name="no_events_today">No events today</string>

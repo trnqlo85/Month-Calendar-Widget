@@ -1,4 +1,4 @@
-package com.trnqlo.samsungcalendarwidget
+package com.monthcalendar.widget
 
 import android.content.Context
 import android.content.res.Configuration
@@ -19,6 +19,7 @@ data class WidgetConfig(
     val cornerRadiusDp: Int = WidgetPrefs.DEFAULT_CORNER_RADIUS_DP,
     val weekStartsMonday: Boolean = false,
     val showUpcomingIfEmpty: Boolean = false,
+    val showEventDots: Boolean = true,
     val layoutMode: Int = WidgetPrefs.LAYOUT_CALENDAR_LEFT,
     val selectedCalendarIds: Set<Long>? = null
 ) {
@@ -43,7 +44,7 @@ data class WidgetConfig(
 }
 
 object WidgetPrefs {
-    private const val PREFS_NAME = "samsung_calendar_widget_prefs"
+    private const val PREFS_NAME = "month_calendar_widget_prefs"
 
     const val THEME_DARK = 0
     const val THEME_LIGHT = 1
@@ -55,6 +56,8 @@ object WidgetPrefs {
 
     const val DEFAULT_WIDGET_ID = -1
     const val DEFAULT_DAY_NUMBER_SIZE_SP = 10.0f
+    const val MIN_DAY_NUMBER_SIZE_SP = 8.0f
+    const val MAX_DAY_NUMBER_SIZE_SP = 14.5f
     const val DEFAULT_CORNER_RADIUS_DP = 22
 
     const val SYNC_INTERVAL_OFF = 0
@@ -62,6 +65,7 @@ object WidgetPrefs {
     const val SYNC_INTERVAL_30_MIN = 30
     const val SYNC_INTERVAL_60_MIN = 60
     const val SYNC_INTERVAL_180_MIN = 180
+    const val SYNC_INTERVAL_24_H = 1440
     const val DEFAULT_SYNC_INTERVAL_MINUTES = SYNC_INTERVAL_15_MIN
 
     private val VALID_SYNC_INTERVALS = setOf(
@@ -69,10 +73,12 @@ object WidgetPrefs {
         SYNC_INTERVAL_15_MIN,
         SYNC_INTERVAL_30_MIN,
         SYNC_INTERVAL_60_MIN,
-        SYNC_INTERVAL_180_MIN
+        SYNC_INTERVAL_180_MIN,
+        SYNC_INTERVAL_24_H
     )
     private const val KEY_SYNC_INTERVAL_MINUTES = "global_sync_interval_minutes"
     private const val KEY_LAST_SYNC_MILLIS = "global_last_sync_millis"
+    private const val KEY_ONBOARDING_COMPLETE = "global_onboarding_complete"
 
     private fun key(widgetId: Int, suffix: String) = "w_${widgetId}_$suffix"
 
@@ -109,12 +115,14 @@ object WidgetPrefs {
         return WidgetConfig(
             themeMode = prefs.getInt(key(effectiveId, "theme"), THEME_DARK),
             transparencyPercent = prefs.getInt(key(effectiveId, "transparency"), 25),
-            dayNumberSizeSp = prefs.getFloat(key(effectiveId, "day_size"), DEFAULT_DAY_NUMBER_SIZE_SP),
+            dayNumberSizeSp = prefs.getFloat(key(effectiveId, "day_size"), DEFAULT_DAY_NUMBER_SIZE_SP)
+                .coerceIn(MIN_DAY_NUMBER_SIZE_SP, MAX_DAY_NUMBER_SIZE_SP),
             redSunday = prefs.getBoolean(key(effectiveId, "red_sunday"), true),
             blueSaturday = prefs.getBoolean(key(effectiveId, "blue_saturday"), false),
             cornerRadiusDp = prefs.getInt(key(effectiveId, "corner_radius"), DEFAULT_CORNER_RADIUS_DP),
             weekStartsMonday = prefs.getBoolean(key(effectiveId, "week_monday"), false),
             showUpcomingIfEmpty = prefs.getBoolean(key(effectiveId, "upcoming_empty"), false),
+            showEventDots = prefs.getBoolean(key(effectiveId, "show_event_dots"), true),
             layoutMode = prefs.getInt(key(effectiveId, "layout_mode"), LAYOUT_CALENDAR_LEFT)
                 .coerceIn(LAYOUT_CALENDAR_LEFT, LAYOUT_DUAL_MONTH),
             selectedCalendarIds = calIds
@@ -126,12 +134,16 @@ object WidgetPrefs {
         prefs.edit().apply {
             putInt(key(widgetId, "theme"), config.themeMode)
             putInt(key(widgetId, "transparency"), config.transparencyPercent.coerceIn(0, 100))
-            putFloat(key(widgetId, "day_size"), config.dayNumberSizeSp.coerceIn(8f, 18f))
+            putFloat(
+                key(widgetId, "day_size"),
+                config.dayNumberSizeSp.coerceIn(MIN_DAY_NUMBER_SIZE_SP, MAX_DAY_NUMBER_SIZE_SP)
+            )
             putBoolean(key(widgetId, "red_sunday"), config.redSunday)
             putBoolean(key(widgetId, "blue_saturday"), config.blueSaturday)
             putInt(key(widgetId, "corner_radius"), config.cornerRadiusDp.coerceIn(0, 36))
             putBoolean(key(widgetId, "week_monday"), config.weekStartsMonday)
             putBoolean(key(widgetId, "upcoming_empty"), config.showUpcomingIfEmpty)
+            putBoolean(key(widgetId, "show_event_dots"), config.showEventDots)
             putInt(key(widgetId, "layout_mode"), config.layoutMode.coerceIn(LAYOUT_CALENDAR_LEFT, LAYOUT_DUAL_MONTH))
             if (config.selectedCalendarIds == null) {
                 putBoolean(key(widgetId, "has_cal_filter"), false)
@@ -158,6 +170,7 @@ object WidgetPrefs {
             remove(key(widgetId, "corner_radius"))
             remove(key(widgetId, "week_monday"))
             remove(key(widgetId, "upcoming_empty"))
+            remove(key(widgetId, "show_event_dots"))
             remove(key(widgetId, "layout_mode"))
             remove(key(widgetId, "has_cal_filter"))
             remove(key(widgetId, "cal_ids"))
@@ -248,5 +261,15 @@ object WidgetPrefs {
     fun setLastSyncMillis(context: Context, millis: Long = System.currentTimeMillis()) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putLong(KEY_LAST_SYNC_MILLIS, millis).apply()
+    }
+
+    fun isOnboardingComplete(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
+    }
+
+    fun setOnboardingComplete(context: Context, complete: Boolean) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETE, complete).commit()
     }
 }

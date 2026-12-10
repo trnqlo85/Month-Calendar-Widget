@@ -1,20 +1,40 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+
 android {
-    namespace = "com.trnqlo.samsungcalendarwidget"
+    namespace = "com.monthcalendar.widget"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.trnqlo.samsungcalendarwidget"
+        applicationId = "com.monthcalendar.widget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.2"
+        versionCode = 13
+        versionName = "1.3"
         resValue("string", "app_name", "Month & Today Calendar")
         resValue("string", "widget_name", "Month and today")
+    }
+
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -24,6 +44,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
         create("beta") {
             initWith(getByName("release"))
@@ -42,6 +63,19 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    applicationVariants.all {
+        val variant = this
+        outputs.all {
+            val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            val vName = variant.versionName
+            output.outputFileName = when {
+                variant.buildType.name == "debug" -> "MonthCalendar-Beta-v${vName}.apk"
+                vName.contains("-b") || vName.contains("-beta") -> "MonthCalendar-Beta-v${vName}.apk"
+                else -> "MonthCalendar-v${vName}.apk"
+            }
+        }
     }
 }
 

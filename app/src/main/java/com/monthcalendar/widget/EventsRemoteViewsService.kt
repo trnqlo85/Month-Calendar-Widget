@@ -1,4 +1,4 @@
-package com.trnqlo.samsungcalendarwidget
+package com.monthcalendar.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.ContentUris

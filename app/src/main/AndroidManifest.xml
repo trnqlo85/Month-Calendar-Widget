@@ -10,7 +10,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="false"
-        android:theme="@style/Theme.SamsungCalendarWidget">
+        android:theme="@style/Theme.MonthCalendarWidget">
 
         <activity
             android:name=".MainActivity"
@@ -23,10 +23,8 @@
 
         <activity
             android:name=".WidgetConfigActivity"
-            android:excludeFromRecents="true"
             android:exported="true"
-            android:label="@string/config_title"
-            android:taskAffinity="com.trnqlo.samsungcalendarwidget.config">
+            android:label="@string/config_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
@@ -43,15 +41,15 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_REFRESH" />
-                <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_PERIODIC_SYNC" />
-                <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_MANUAL_SYNC" />
-                <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_MIDNIGHT_UPDATE" />
-                <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_SELECT_DAY" />
-                <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_PREV_MONTH" />
-                <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_NEXT_MONTH" />
-                <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_RESET_TODAY" />
-                <action android:name="com.trnqlo.samsungcalendarwidget.ACTION_OPEN_EVENT" />
+                <action android:name="com.monthcalendar.widget.ACTION_REFRESH" />
+                <action android:name="com.monthcalendar.widget.ACTION_PERIODIC_SYNC" />
+                <action android:name="com.monthcalendar.widget.ACTION_MANUAL_SYNC" />
+                <action android:name="com.monthcalendar.widget.ACTION_MIDNIGHT_UPDATE" />
+                <action android:name="com.monthcalendar.widget.ACTION_SELECT_DAY" />
+                <action android:name="com.monthcalendar.widget.ACTION_PREV_MONTH" />
+                <action android:name="com.monthcalendar.widget.ACTION_NEXT_MONTH" />
+                <action android:name="com.monthcalendar.widget.ACTION_RESET_TODAY" />
+                <action android:name="com.monthcalendar.widget.ACTION_OPEN_EVENT" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.PROVIDER_CHANGED" />

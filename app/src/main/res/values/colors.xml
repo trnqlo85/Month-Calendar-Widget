@@ -1,9 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="app_bg">#121316</color>
-    <color name="card_bg">#1E2025</color>
-    <color name="card_stroke">#2E3138</color>
+    <color name="app_bg">#0F1419</color>
+    <color name="card_bg">#1B2025</color>
+    <color name="card_stroke">#3E484B</color>
     <color name="accent_blue">#4E8DF5</color>
+
+    <!-- Horizon Dark Coastal Palette -->
+    <color name="horizon_surface">#0F1419</color>
+    <color name="horizon_surface_lowest">#0A0F13</color>
+    <color name="horizon_surface_container">#1B2025</color>
+    <color name="horizon_surface_high">#252A30</color>
+    <color name="horizon_surface_highest">#30353B</color>
+    <color name="horizon_outline">#889395</color>
+    <color name="horizon_outline_variant">#3E484B</color>
+    <color name="horizon_divider">#993E484B</color>
+    <color name="horizon_on_surface">#DEE3EA</color>
+    <color name="horizon_on_surface_variant">#BEC8CB</color>
+    <color name="horizon_primary">#7DD3E4</color>
+    <color name="horizon_on_primary_container">#00373F</color>
+    <color name="horizon_tertiary">#FFB599</color>
+    <color name="horizon_ocean_blue">#286B9E</color>
+    <color name="horizon_ocean_blue_10">#1A286B9E</color>
+    <color name="horizon_ocean_blue_30">#4D286B9E</color>
+    <color name="horizon_coastal_teal">#4CA5B5</color>
+    <color name="horizon_coastal_teal_10">#1A4CA5B5</color>
+    <color name="horizon_coastal_teal_25">#404CA5B5</color>
+    <color name="horizon_coastal_teal_30">#4D4CA5B5</color>
+    <color name="horizon_coastal_teal_60">#994CA5B5</color>
+    <color name="horizon_warm_amber">#EEA945</color>
+    <color name="horizon_warm_amber_10">#1AEEA945</color>
+    <color name="horizon_warm_amber_30">#4DEEA945</color>
+    <color name="horizon_burnt_coral">#DF6732</color>
+    <color name="horizon_burnt_coral_10">#1ADF6732</color>
+    <color name="horizon_burnt_coral_25">#40DF6732</color>
+    <color name="horizon_burnt_coral_30">#4DDF6732</color>
+    <color name="horizon_burnt_coral_70">#B3DF6732</color>
+
     <color name="sunday_red_dark">#EF5350</color>
     <color name="sunday_red_light">#D32F2F</color>
     <color name="saturday_blue_dark">#64B5F6</color>
@@ -12,7 +44,7 @@
     <color name="text_secondary_dark">#A5A9B4</color>
     <color name="text_primary_light">#181A1F</color>
     <color name="text_secondary_light">#5A606E</color>
-    <color name="widget_bg_dark">#1F2126</color>
+    <color name="widget_bg_dark">#000000</color>
     <color name="widget_bg_light">#FAFAFC</color>
     <color name="timeline_dark">#38FFFFFF</color>
     <color name="timeline_light">#30000000</color>

@@ -1,4 +1,4 @@
-package com.trnqlo.samsungcalendarwidget
+package com.monthcalendar.widget
 
 import android.Manifest
 import android.content.ContentUris
@@ -104,6 +104,30 @@ object CalendarRepository {
         return result
     }
 
+    fun formatSelectedCalendarsSummary(context: Context, selectedIds: Set<Long>?): String {
+        val calendars = getCalendars(context)
+        if (calendars.isEmpty()) {
+            return "No synced calendars found. Ensure Google Calendar is signed in."
+        }
+        val included = if (selectedIds == null) {
+            calendars.filter { it.isVisible }
+        } else {
+            calendars.filter { selectedIds.contains(it.id) }
+        }
+        val accounts = included.mapNotNull { it.accountName.takeIf { acc -> acc.isNotBlank() } }.distinct()
+        val accountLabel = when {
+            accounts.isEmpty() -> ""
+            accounts.size == 1 -> accounts[0]
+            else -> "${accounts.size} accounts"
+        }
+        val countLabel = when {
+            selectedIds == null -> "All synced (${included.size} visible)"
+            selectedIds.isEmpty() -> "No calendars selected"
+            else -> "${included.size} of ${calendars.size} calendars"
+        }
+        return if (accountLabel.isNotEmpty()) "$accountLabel • $countLabel" else countLabel
+    }
+
     fun getEventsForWidget(
         context: Context,
         config: WidgetConfig,
@@ -149,21 +173,21 @@ object CalendarRepository {
         val localStarts = LongArray(daysInMonth + 1)
         val localEnds = LongArray(daysInMonth + 1)
         val utcStarts = LongArray(daysInMonth + 1)
-        val utcTz = TimeZone.getTimeZone("UTC")
+        val localCal = Calendar.getInstance()
+        val utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
 
         for (d in 1..daysInMonth) {
-            localStarts[d] = Calendar.getInstance().apply {
-                set(year, month, d, 0, 0, 0)
-                set(Calendar.MILLISECOND, 0)
-            }.timeInMillis
-            localEnds[d] = Calendar.getInstance().apply {
-                set(year, month, d, 23, 59, 59)
-                set(Calendar.MILLISECOND, 999)
-            }.timeInMillis
-            utcStarts[d] = Calendar.getInstance(utcTz).apply {
-                set(year, month, d, 0, 0, 0)
-                set(Calendar.MILLISECOND, 0)
-            }.timeInMillis
+            localCal.set(year, month, d, 0, 0, 0)
+            localCal.set(Calendar.MILLISECOND, 0)
+            localStarts[d] = localCal.timeInMillis
+
+            localCal.set(year, month, d, 23, 59, 59)
+            localCal.set(Calendar.MILLISECOND, 999)
+            localEnds[d] = localCal.timeInMillis
+
+            utcCal.set(year, month, d, 0, 0, 0)
+            utcCal.set(Calendar.MILLISECOND, 0)
+            utcStarts[d] = utcCal.timeInMillis
         }
 
         val queryStart = localStarts[1] - 24L * 60L * 60L * 1000L
@@ -347,6 +371,9 @@ object CalendarRepository {
         val endMillis = startMillis + daysAhead * 24L * 60L * 60L * 1000L
 
         val dateFmt = SimpleDateFormat("EEE, MMM d", Locale.getDefault())
+        val utcDateFmt = SimpleDateFormat("EEE, MMM d", Locale.getDefault()).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }
         val timeFmt = if (DateFormat.is24HourFormat(context)) {
             SimpleDateFormat("HH:mm", Locale.getDefault())
         } else {
@@ -393,10 +420,7 @@ object CalendarRepository {
                     val color = extractInstanceColor(cursor, displayColorIdx, calColorIdx)
 
                     val dateLabel = if (isAllDay) {
-                        val utcFmt = SimpleDateFormat("EEE, MMM d", Locale.getDefault()).apply {
-                            timeZone = TimeZone.getTimeZone("UTC")
-                        }
-                        "${utcFmt.format(Date(begin))} • ${context.getString(R.string.all_day)}"
+                        "${utcDateFmt.format(Date(begin))} • ${context.getString(R.string.all_day)}"
                     } else {
                         "${dateFmt.format(Date(begin))} • ${timeFmt.format(Date(begin))}"
                     }

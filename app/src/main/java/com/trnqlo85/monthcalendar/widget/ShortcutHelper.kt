@@ -1,4 +1,4 @@
-package com.monthcalendar.widget
+package com.trnqlo85.monthcalendar.widget
 
 import android.content.Context
 import android.content.Intent

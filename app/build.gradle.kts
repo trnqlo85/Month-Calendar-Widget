@@ -13,11 +13,11 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.monthcalendar.widget"
+    namespace = "com.trnqlo85.monthcalendar.widget"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.monthcalendar.widget"
+        applicationId = "com.trnqlo85.monthcalendar.widget"
         minSdk = 26
         targetSdk = 34
         versionCode = 13

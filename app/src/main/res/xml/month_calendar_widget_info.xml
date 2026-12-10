@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:configure="com.monthcalendar.widget.WidgetConfigActivity"
+    android:configure="com.trnqlo85.monthcalendar.widget.WidgetConfigActivity"
     android:description="@string/widget_description"
     android:initialLayout="@layout/widget_month_calendar"
     android:minHeight="110dp"

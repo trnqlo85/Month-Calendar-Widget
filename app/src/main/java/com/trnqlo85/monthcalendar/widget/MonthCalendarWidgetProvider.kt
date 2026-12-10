@@ -1,4 +1,4 @@
-package com.monthcalendar.widget
+package com.trnqlo85.monthcalendar.widget
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -187,15 +187,15 @@ class MonthCalendarWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        const val ACTION_REFRESH = "com.monthcalendar.widget.ACTION_REFRESH"
-        const val ACTION_PERIODIC_SYNC = "com.monthcalendar.widget.ACTION_PERIODIC_SYNC"
-        const val ACTION_MANUAL_SYNC = "com.monthcalendar.widget.ACTION_MANUAL_SYNC"
-        const val ACTION_MIDNIGHT_UPDATE = "com.monthcalendar.widget.ACTION_MIDNIGHT_UPDATE"
-        const val ACTION_OPEN_EVENT = "com.monthcalendar.widget.ACTION_OPEN_EVENT"
-        const val ACTION_SELECT_DAY = "com.monthcalendar.widget.ACTION_SELECT_DAY"
-        const val ACTION_PREV_MONTH = "com.monthcalendar.widget.ACTION_PREV_MONTH"
-        const val ACTION_NEXT_MONTH = "com.monthcalendar.widget.ACTION_NEXT_MONTH"
-        const val ACTION_RESET_TODAY = "com.monthcalendar.widget.ACTION_RESET_TODAY"
+        const val ACTION_REFRESH = "com.trnqlo85.monthcalendar.widget.ACTION_REFRESH"
+        const val ACTION_PERIODIC_SYNC = "com.trnqlo85.monthcalendar.widget.ACTION_PERIODIC_SYNC"
+        const val ACTION_MANUAL_SYNC = "com.trnqlo85.monthcalendar.widget.ACTION_MANUAL_SYNC"
+        const val ACTION_MIDNIGHT_UPDATE = "com.trnqlo85.monthcalendar.widget.ACTION_MIDNIGHT_UPDATE"
+        const val ACTION_OPEN_EVENT = "com.trnqlo85.monthcalendar.widget.ACTION_OPEN_EVENT"
+        const val ACTION_SELECT_DAY = "com.trnqlo85.monthcalendar.widget.ACTION_SELECT_DAY"
+        const val ACTION_PREV_MONTH = "com.trnqlo85.monthcalendar.widget.ACTION_PREV_MONTH"
+        const val ACTION_NEXT_MONTH = "com.trnqlo85.monthcalendar.widget.ACTION_NEXT_MONTH"
+        const val ACTION_RESET_TODAY = "com.trnqlo85.monthcalendar.widget.ACTION_RESET_TODAY"
         const val EXTRA_EVENT_ID = "extra_event_id"
         const val EXTRA_IS_ADD_EVENT = "extra_is_add_event"
         const val EXTRA_START_MILLIS = "extra_start_millis"

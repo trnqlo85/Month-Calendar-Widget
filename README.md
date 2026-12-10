@@ -55,7 +55,7 @@ A clean, lightweight, resizable Android home screen **Month and Today (5x2)** ca
 3. Open **Month & Today Calendar**, grant **Calendar permission**, choose your **Google account and calendars**, and tap **Add Widget to Home Screen** (or long-press your home screen, open **Widgets**, and drag **Month and today** onto your home screen).
 4. Swipe left or tap **Customize Widget** to adjust layout, opacity, and colors, then tap **Save & Apply**.
 
-> **Upgrading from v1.0 to v1.2:** `v1.3` switches to the neutral package ID (`com.monthcalendar.widget`) and a permanent release signing key. If you have an older release (`v1.0` to `v1.2`) installed, `v1.3` installs cleanly alongside it so you can place the new widget and remove the old app. All future releases from `v1.3` onward update in-place.
+> **Upgrading from v1.0 to v1.2:** `v1.3` switches to the permanent package ID (`com.trnqlo85.monthcalendar.widget`) and a permanent release signing key. If you have an older release (`v1.0` to `v1.2`) installed, `v1.3` installs cleanly alongside it so you can place the new widget and remove the old app. All future releases from `v1.3` onward update in-place.
 
 ### Keeping Midnight Updates Reliable (Battery Optimization)
 

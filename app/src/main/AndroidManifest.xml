@@ -41,15 +41,15 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="com.monthcalendar.widget.ACTION_REFRESH" />
-                <action android:name="com.monthcalendar.widget.ACTION_PERIODIC_SYNC" />
-                <action android:name="com.monthcalendar.widget.ACTION_MANUAL_SYNC" />
-                <action android:name="com.monthcalendar.widget.ACTION_MIDNIGHT_UPDATE" />
-                <action android:name="com.monthcalendar.widget.ACTION_SELECT_DAY" />
-                <action android:name="com.monthcalendar.widget.ACTION_PREV_MONTH" />
-                <action android:name="com.monthcalendar.widget.ACTION_NEXT_MONTH" />
-                <action android:name="com.monthcalendar.widget.ACTION_RESET_TODAY" />
-                <action android:name="com.monthcalendar.widget.ACTION_OPEN_EVENT" />
+                <action android:name="com.trnqlo85.monthcalendar.widget.ACTION_REFRESH" />
+                <action android:name="com.trnqlo85.monthcalendar.widget.ACTION_PERIODIC_SYNC" />
+                <action android:name="com.trnqlo85.monthcalendar.widget.ACTION_MANUAL_SYNC" />
+                <action android:name="com.trnqlo85.monthcalendar.widget.ACTION_MIDNIGHT_UPDATE" />
+                <action android:name="com.trnqlo85.monthcalendar.widget.ACTION_SELECT_DAY" />
+                <action android:name="com.trnqlo85.monthcalendar.widget.ACTION_PREV_MONTH" />
+                <action android:name="com.trnqlo85.monthcalendar.widget.ACTION_NEXT_MONTH" />
+                <action android:name="com.trnqlo85.monthcalendar.widget.ACTION_RESET_TODAY" />
+                <action android:name="com.trnqlo85.monthcalendar.widget.ACTION_OPEN_EVENT" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.PROVIDER_CHANGED" />
